@@ -145,11 +145,12 @@ def jalankan_siklus():
             if act(act_url, headers, "addAnimal", ["chick"]):
                 inv["chick"] = max(0, inv.get("chick", 0) - 1)
 
-    # 3. IKAN, 4. BABI, 5. KAMBING
+    # 3. IKAN, 4. BABI, 5. KAMBING, 6. BEBEK
     aturan = [
         ("pond", 3, 2, 3),
         ("sty", 4, 2, 2),
         ("fold", 3, 2, 2),
+        ("duckpond", 2, 1, 3),
     ]
     for kandang, usia_dewasa, usia_jual, max_litter in aturan:
         print(f"=== {kandang.upper()} ===")
@@ -165,9 +166,10 @@ def jalankan_siklus():
         elif any(x.get("litters", 0) >= batas_sembelih_induk for x in induk):
             for x in induk:
                 act(act_url, headers, "slaughter", [kandang, x["id"]])
-            for a in anak[2:]:
-                if a.get("age", 0) >= usia_jual:
-                    act(act_url, headers, "youngToLot", [kandang, a["id"]])
+            if kandang != "duckpond":
+                for a in anak[2:]:
+                    if a.get("age", 0) >= usia_jual:
+                        act(act_url, headers, "youngToLot", [kandang, a["id"]])
         elif len(induk) < 2:
             tahan_anak = max(0, 2 - len(induk))
             for a in anak[tahan_anak:]:
@@ -182,10 +184,11 @@ def jalankan_siklus():
     latest_data = get_json(TARGET_URL, headers)
     inv = latest_data.get("s", {}).get("inv", inv)
 
-    # 6. PAJANG BERULANG KE PASAR
+    # 7. PAJANG BERULANG KE PASAR
     print("=== JUAL PASAR HARGA TERBAWAH ===")
     target_jual = [
         ("chick", 2, 2, 15),
+        ("duckling", 0, 2, 15),
         ("fry_fish", 0, 2, 1),
         ("piglet", 0, 1, 28),
         ("kid_goat", 0, 1, 70),
